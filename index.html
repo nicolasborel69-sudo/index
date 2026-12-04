@@ -3,98 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CineFlix - A sua Netflix</title>
+<title>CineFlix</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    background: #141414;
-    color: #fff;
-    overflow-x: hidden;
-  }
-  
-  /* HEADER */
-  header {
-    position: fixed; top: 0; width: 100%; z-index: 100;
-    padding: 20px 4%; display: flex; align-items: center; gap: 30px;
-    background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
-    transition: background 0.3s;
-  }
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #141414; color: #fff; overflow-x: hidden; }
+  header { position: fixed; top: 0; width: 100%; z-index: 100; padding: 20px 4%; display: flex; align-items: center; gap: 30px; background: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%); transition: background 0.3s; }
   header.scrolled { background: #141414; }
-  .logo {
-    color: #e50914; font-size: 32px; font-weight: 900; letter-spacing: -1px;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.5); cursor: pointer;
-  }
+  .logo { color: #e50914; font-size: 32px; font-weight: 900; letter-spacing: -1px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); cursor: pointer; }
   .tabs { display: flex; gap: 20px; font-size: 14px; font-weight: 500; }
   .tab { color: #e5e5e5; cursor: pointer; transition: color 0.3s; }
   .tab:hover, .tab.active { color: #b3b3b3; }
-  
   .search-box { margin-left: auto; display: flex; align-items: center; }
-  .search-box input {
-    background: rgba(0,0,0,0.75); border: 1px solid #fff; color: #fff;
-    padding: 6px 12px; font-size: 14px; width: 200px; outline: none;
-    border-radius: 4px; transition: width 0.3s;
-  }
+  .search-box input { background: rgba(0,0,0,0.75); border: 1px solid #fff; color: #fff; padding: 6px 12px; font-size: 14px; width: 200px; outline: none; border-radius: 4px; transition: width 0.3s; }
   .search-box input:focus { width: 260px; background: #000; }
-
-  /* HERO BANNER */
-  .hero {
-    height: 80vh; position: relative; display: flex; align-items: flex-end;
-    padding: 0 4% 100px 4%; background-size: cover; background-position: center 20%;
-  }
-  .hero::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(to top, #141414 0%, rgba(20,20,20,0.5) 40%, rgba(20,20,20,0) 100%),
-                linear-gradient(to right, rgba(20,20,20,0.8) 0%, rgba(20,20,20,0) 50%);
-  }
+  .hero { height: 80vh; position: relative; display: flex; align-items: flex-end; padding: 0 4% 100px 4%; background-size: cover; background-position: center 20%; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #141414 0%, rgba(20,20,20,0.5) 40%, rgba(20,20,20,0) 100%), linear-gradient(to right, rgba(20,20,20,0.8) 0%, rgba(20,20,20,0) 50%); }
   .hero-content { position: relative; z-index: 2; max-width: 600px; }
   .hero-title { font-size: 56px; font-weight: 800; margin-bottom: 16px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); }
   .hero-meta { display: flex; gap: 15px; font-size: 14px; color: #a3a3a3; margin-bottom: 16px; align-items: center; font-weight: 500; }
   .hero-rating { color: #46d369; font-weight: bold; }
   .hero-desc { font-size: 16px; line-height: 1.5; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); margin-bottom: 24px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .hero-btns { display: flex; gap: 12px; }
-  .btn {
-    padding: 10px 24px; border-radius: 4px; font-size: 16px; font-weight: 600;
-    display: flex; align-items: center; gap: 8px; cursor: pointer; border: none; transition: opacity 0.2s;
-  }
+  .btn { padding: 10px 24px; border-radius: 4px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; border: none; transition: opacity 0.2s; }
   .btn:hover { opacity: 0.8; }
   .btn-play { background: #fff; color: #000; }
   .btn-info { background: rgba(109,109,110,0.7); color: #fff; }
-
-  /* ROWS */
   main { padding-bottom: 50px; position: relative; z-index: 10; margin-top: -80px; }
   .row { margin-bottom: 40px; padding: 0 4%; }
   .row-title { font-size: 20px; font-weight: 600; margin-bottom: 12px; color: #e5e5e5; }
   .row-posters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scroll-behavior: smooth; }
   .row-posters::-webkit-scrollbar { display: none; }
-  .card {
-    min-width: 200px; width: 200px; position: relative; cursor: pointer;
-    transition: transform 0.3s ease; border-radius: 4px; overflow: hidden;
-  }
+  .card { min-width: 200px; width: 200px; position: relative; cursor: pointer; transition: transform 0.3s ease; border-radius: 4px; overflow: hidden; }
   .card:hover { transform: scale(1.05); z-index: 2; box-shadow: 0 0 15px rgba(0,0,0,0.8); }
   .card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #222; }
-  .card-info {
-    position: absolute; bottom: 0; left: 0; right: 0; padding: 40px 10px 10px;
-    background: linear-gradient(to top, rgba(0,0,0,1), transparent);
-    opacity: 0; transition: opacity 0.3s;
-  }
+  .card-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 40px 10px 10px; background: linear-gradient(to top, rgba(0,0,0,1), transparent); opacity: 0; transition: opacity 0.3s; }
   .card:hover .card-info { opacity: 1; }
   .card-title { font-size: 14px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  /* PLAYER MODAL */
-  .modal {
-    display: none; position: fixed; inset: 0; z-index: 999;
-    background: #000; flex-direction: column;
-  }
+  
+  /* MODAL E SERVIDORES */
+  .modal { display: none; position: fixed; inset: 0; z-index: 999; background: #000; flex-direction: column; }
   .modal.open { display: flex; }
-  .modal-header { padding: 15px 4%; display: flex; justify-content: space-between; align-items: center; background: #141414; }
+  .modal-header { padding: 15px 4%; display: flex; justify-content: space-between; align-items: center; background: #141414; border-bottom: 1px solid #333; }
   .modal-title { font-size: 20px; font-weight: bold; }
+  
+  .server-selector { display: flex; gap: 10px; align-items: center; }
+  .server-btn { background: #333; color: #fff; border: 1px solid #555; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .server-btn.active { background: #e50914; border-color: #e50914; }
+  
   .modal-close { background: transparent; border: none; color: #fff; font-size: 28px; cursor: pointer; }
   .modal-body { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; }
   .modal-body iframe { width: 100%; height: 100%; border: none; }
   .loader { color: #fff; font-size: 20px; font-weight: bold; position: absolute; z-index: 10; pointer-events: none; }
-
-  .empty { text-align: center; padding: 40px; font-size: 16px; color: #888; }
+  
+  .warning { font-size: 12px; color: #888; margin-top: 10px; text-align: center; }
 </style>
 </head>
 <body>
@@ -106,7 +67,7 @@
     <div class="tab" data-tab="series">Séries</div>
   </div>
   <div class="search-box">
-    <input id="searchInput" type="text" placeholder="Títulos, pessoas, gêneros">
+    <input id="searchInput" type="text" placeholder="Títulos, gêneros...">
   </div>
 </header>
 
@@ -124,7 +85,7 @@
 
 <main id="mainContent">
   <div class="row" id="rowPopulares">
-    <div class="row-title">Populares na CineFlix</div>
+    <div class="row-title">Populares</div>
     <div class="row-posters" id="popularesGrid"></div>
   </div>
   <div class="row" id="rowAcao">
@@ -143,19 +104,25 @@
 
 <div class="modal" id="playerModal">
   <div class="modal-header">
-    <div class="modal-title" id="playerTitle"></div>
+    <div class="modal-title" id="playerTitle">Filme</div>
+    
+    <!-- SELETOR DE SERVIDORES -->
+    <div class="server-selector">
+      <span style="font-size: 14px; color: #aaa; margin-right: 10px;">Servidores:</span>
+      <button class="server-btn active" data-server="1">Servidor 1</button>
+      <button class="server-btn" data-server="2">Servidor 2</button>
+      <button class="server-btn" data-server="3">Servidor 3</button>
+    </div>
+
     <button class="modal-close" id="modalClose">&times;</button>
   </div>
   <div class="modal-body">
-    <div class="loader" id="playerLoader">Carregando filme...</div>
-    <iframe id="playerIframe" allowfullscreen allow="autoplay; fullscreen"></iframe>
+    <div class="loader" id="playerLoader">Conectando ao servidor...</div>
+    <iframe id="playerIframe" allowfullscreen allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
   </div>
 </div>
 
 <script>
-// ============================================================
-// CONFIGURAÇÃO DA API (TMDB)
-// ============================================================
 const TMDB_KEY = '04c35731a5ee918f014970082a0088b1';
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
@@ -164,6 +131,7 @@ const LANG = 'pt-BR';
 
 let currentTab = 'filmes';
 let heroItem = null;
+let currentPlayingItem = null;
 
 const header = document.getElementById('header');
 const searchInput = document.getElementById('searchInput');
@@ -238,9 +206,8 @@ function createHero(item, type) {
   heroItem = { item, type };
   const title = item.title || item.name;
   const year = (item.release_date || item.first_air_date || '').slice(0, 4);
-  
-  // Fallback para o banner de fundo caso não tenha imagem
   const bgImage = item.backdrop_path ? `url(${BACKDROP_BASE + item.backdrop_path})` : 'none';
+  
   document.getElementById('hero').style.backgroundImage = bgImage;
   document.getElementById('heroTitle').textContent = title;
   document.getElementById('heroMeta').innerHTML = `
@@ -260,7 +227,6 @@ function fillRow(gridId, items, type) {
     if (!item.poster_path) return;
     const card = document.createElement('div');
     card.className = 'card';
-    // Adicionado fallback para imagem de poster quebrada
     card.innerHTML = `
       <img src="${IMG_BASE + item.poster_path}" loading="lazy" onerror="this.src='https://via.placeholder.com/200x300/141414/ffffff?text=Sem+Imagem'">
       <div class="card-info">
@@ -294,34 +260,60 @@ async function loadSearch(query) {
   if (data.results[0]) createHero(data.results[0], type);
 }
 
-// ABRIR O PLAYER REAL (Servidor 2embed)
+// PLAYER COM MULTI-SERVIDORES
 function openPlayer(item, type) {
-  const isMovie = type === 'movie';
-  const id = item.id;
-  const title = item.title || item.name;
-  
-  playerTitle.textContent = title;
-  playerLoader.style.display = 'block';
-  playerIframe.style.display = 'none';
-  
-  // Troquei para 2embed.cc, que tem muito menos anúncios e interface limpa
-  let embedUrl = '';
-  if (isMovie) {
-    embedUrl = `https://www.2embed.cc/embed/${id}`;
-  } else {
-    embedUrl = `https://www.2embed.cc/embedtv/${id}&s=1&e=1`; // Temporada 1, Episódio 1
-  }
-
-  playerIframe.src = embedUrl;
+  currentPlayingItem = { item, type };
+  playerTitle.textContent = item.title || item.name;
   playerModal.classList.add('open');
   document.body.style.overflow = 'hidden';
   
-  // Esconde o loader quando o iframe carregar
+  // Reseta botões
+  document.querySelectorAll('.server-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelector('.server-btn[data-server="1"]').classList.add('active');
+  
+  loadServer(1);
+}
+
+function loadServer(serverNum) {
+  if (!currentPlayingItem) return;
+  const { item, type } = currentPlayingItem;
+  const isMovie = type === 'movie';
+  const id = item.id;
+  
+  playerLoader.style.display = 'block';
+  playerLoader.textContent = `Conectando ao Servidor ${serverNum}...`;
+  playerIframe.style.display = 'none';
+  
+  let embedUrl = '';
+  
+  // Diferentes servidores de embed
+  if (serverNum === 1) {
+    // Servidor 1: Vidsrc
+    embedUrl = isMovie ? `https://vidsrc.to/embed/movie/${id}` : `https://vidsrc.to/embed/tv/${id}/1/1`;
+  } else if (serverNum === 2) {
+    // Servidor 2: Superembed (Geralmente limpo e rápido)
+    embedUrl = isMovie ? `https://multiembed.mov/?video_id=${id}&tmdb=1` : `https://multiembed.mov/?video_id=${id}&tmdb=1&s=1&e=1`;
+  } else if (serverNum === 3) {
+    // Servidor 3: EmbedSU (Bom para dublado)
+    embedUrl = `https://embed.su/embed/${isMovie ? 'movie' : 'tv'}/${id}`;
+  }
+
+  playerIframe.src = embedUrl;
+  
   playerIframe.onload = () => {
     playerLoader.style.display = 'none';
     playerIframe.style.display = 'block';
   };
 }
+
+// Eventos dos botões de servidor
+document.querySelectorAll('.server-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.server-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadServer(btn.dataset.server);
+  });
+});
 
 modalClose.onclick = () => {
   playerModal.classList.remove('open');
@@ -330,7 +322,7 @@ modalClose.onclick = () => {
   document.getElementById('rowAcao').style.display = 'block';
   document.getElementById('rowComedia').style.display = 'block';
   document.getElementById('rowTerror').style.display = 'block';
-  document.querySelector('#rowPopulares .row-title').textContent = 'Populares na CineFlix';
+  document.querySelector('#rowPopulares .row-title').textContent = 'Populares';
 };
 
 loadContent();
