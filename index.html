@@ -158,14 +158,14 @@
       <div class="loader-text" id="loaderText">Conectando...</div>
     </div>
     <div class="iframe-wrapper" id="iframeWrapper" style="display:none;">
-      <!-- SANDBOX: Bloqueia redirecionamentos maliciosos sem quebrar o player -->
+      <!-- SANDBOX ADICIONADO: Bloqueia redirecionamento forçado de anúncios -->
       <iframe id="playerIframe" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
     </div>
   </div>
 </div>
 
 <script>
-// ANTI-POPUP NATIVO
+// ANTI-POPUP NATIVO (AdBlock simples)
 window.open = function() { return null; };
 
 const TMDB_KEY = '04c35731a5ee918f014970082a0088b1';
@@ -331,15 +331,15 @@ function loadServer(serverNum) {
   
   let embedUrl = '';
   
-  // O Superembed e o Embed.su são excelentes para forçar Dublagem PT-BR e são mais limpos
+  // Servidores do seu código original com foco em dublagem e estabilidade
   if (serverNum === 1) {
     // Servidor 1: Superembed (Dublado)
     embedUrl = isMovie ? `https://multiembed.mov/?video_id=${id}&tmdb=1` : `https://multiembed.mov/?video_id=${id}&tmdb=1&s=1&e=1`;
   } else if (serverNum === 2) {
-    // Servidor 2: EmbedSU (Backup)
+    // Servidor 2: EmbedSU
     embedUrl = `https://embed.su/embed/${isMovie ? 'movie' : 'tv'}/${id}`;
   } else if (serverNum === 3) {
-    // Servidor 3: Vidsrc original do seu código
+    // Servidor 3: Vidsrc original
     embedUrl = isMovie ? `https://vidsrc.to/embed/movie/${id}` : `https://vidsrc.to/embed/tv/${id}/1/1`;
   }
 
