@@ -7,7 +7,6 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #0b0b0b; color: #fff; overflow-x: hidden; }
-  
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: #0b0b0b; }
   ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
@@ -15,90 +14,63 @@
 
   header { position: fixed; top: 0; width: 100%; z-index: 100; padding: 20px 4%; display: flex; align-items: center; gap: 30px; background: linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%); transition: background 0.4s ease; }
   header.scrolled { background: #0b0b0b; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-  .logo { color: #e50914; font-size: 34px; font-weight: 900; letter-spacing: -1.5px; text-shadow: 2px 2px 8px rgba(229,9,20,0.4); cursor: pointer; user-select: none; }
+  .logo { color: #e50914; font-size: 34px; font-weight: 900; letter-spacing: -1.5px; text-shadow: 2px 2px 8px rgba(229,9,20,0.4); cursor: pointer; }
   .tabs { display: flex; gap: 25px; font-size: 15px; font-weight: 600; }
-  .tab { color: #b3b3b3; cursor: pointer; transition: color 0.3s, transform 0.3s; }
-  .tab:hover { color: #fff; transform: scale(1.05); }
-  .tab.active { color: #fff; font-weight: 700; }
-  
+  .tab { color: #b3b3b3; cursor: pointer; transition: color 0.3s; }
+  .tab:hover, .tab.active { color: #fff; }
   .search-box { margin-left: auto; display: flex; align-items: center; }
-  .search-box input { background: rgba(20,20,20,0.9); border: 1px solid #444; color: #fff; padding: 8px 16px; font-size: 14px; width: 220px; outline: none; border-radius: 20px; transition: all 0.3s; }
-  .search-box input:focus { width: 280px; background: #000; border-color: #e50914; box-shadow: 0 0 10px rgba(229,9,20,0.3); }
+  .search-box input { background: rgba(20,20,20,0.9); border: 1px solid #444; color: #fff; padding: 8px 16px; font-size: 14px; width: 220px; outline: none; border-radius: 20px; }
+  .search-box input:focus { width: 280px; background: #000; border-color: #e50914; }
 
-  .hero { height: 85vh; position: relative; display: flex; align-items: flex-end; padding: 0 4% 120px 4%; background-size: cover; background-position: center 20%; transition: background-image 0.5s ease-in-out; }
+  .hero { height: 85vh; position: relative; display: flex; align-items: flex-end; padding: 0 4% 120px 4%; background-size: cover; background-position: center 20%; }
   .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #0b0b0b 0%, rgba(11,11,11,0.6) 40%, rgba(11,11,11,0) 100%), linear-gradient(to right, rgba(11,11,11,0.9) 0%, rgba(11,11,11,0) 60%); }
-  .hero-content { position: relative; z-index: 2; max-width: 650px; animation: fadeIn 0.8s ease-out; }
-  .hero-title { font-size: 64px; font-weight: 900; margin-bottom: 12px; text-shadow: 2px 2px 10px rgba(0,0,0,0.9); line-height: 1.1; }
-  .hero-meta { display: flex; gap: 16px; font-size: 15px; color: #ccc; margin-bottom: 20px; align-items: center; font-weight: 500; }
+  .hero-content { position: relative; z-index: 2; max-width: 650px; }
+  .hero-title { font-size: 64px; font-weight: 900; margin-bottom: 12px; text-shadow: 2px 2px 10px rgba(0,0,0,0.9); }
+  .hero-meta { display: flex; gap: 16px; font-size: 15px; color: #ccc; margin-bottom: 20px; align-items: center; }
   .hero-rating { color: #46d369; font-weight: 800; }
-  .hero-desc { font-size: 16px; line-height: 1.6; color: #e5e5e5; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); margin-bottom: 30px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .hero-desc { font-size: 16px; line-height: 1.6; color: #e5e5e5; margin-bottom: 30px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .hero-btns { display: flex; gap: 16px; }
-  .btn { padding: 12px 28px; border-radius: 6px; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; cursor: pointer; border: none; transition: all 0.2s; }
-  .btn:hover { transform: scale(1.05); }
-  .btn-play { background: #fff; color: #000; box-shadow: 0 4px 15px rgba(255,255,255,0.2); }
-  .btn-play:hover { background: #e6e6e6; }
-  .btn-info { background: rgba(109,109,110,0.6); color: #fff; backdrop-filter: blur(5px); }
-  .btn-info:hover { background: rgba(109,109,110,0.9); }
+  .btn { padding: 12px 28px; border-radius: 6px; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; cursor: pointer; border: none; }
+  .btn-play { background: #fff; color: #000; }
+  .btn-info { background: rgba(109,109,110,0.6); color: #fff; }
 
   main { padding-bottom: 80px; position: relative; z-index: 10; margin-top: -100px; }
   .row { margin-bottom: 50px; padding: 0 4%; }
-  .row-title { font-size: 22px; font-weight: 700; margin-bottom: 16px; color: #e5e5e5; letter-spacing: 0.5px; }
-  .row-posters { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 20px; padding-top: 10px; scroll-behavior: smooth; }
+  .row-title { font-size: 22px; font-weight: 700; margin-bottom: 16px; color: #e5e5e5; }
+  .row-posters { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 20px; }
   .row-posters::-webkit-scrollbar { display: none; }
-  
-  .card { min-width: 210px; width: 210px; position: relative; cursor: pointer; transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
-  .card:hover { transform: scale(1.08) translateY(-5px); z-index: 2; box-shadow: 0 10px 25px rgba(0,0,0,0.8), 0 0 15px rgba(229,9,20,0.3); }
-  .card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #222; transition: filter 0.3s; }
-  .card:hover img { filter: brightness(0.7); }
-  .card-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 60px 15px 15px; background: linear-gradient(to top, rgba(0,0,0,1), transparent); opacity: 0; transition: opacity 0.3s; transform: translateY(10px); }
-  .card:hover .card-info { opacity: 1; transform: translateY(0); }
-  .card-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 1px 1px 3px #000; }
+  .card { min-width: 210px; width: 210px; position: relative; cursor: pointer; border-radius: 8px; overflow: hidden; }
+  .card:hover { transform: scale(1.08); z-index: 2; box-shadow: 0 10px 25px rgba(0,0,0,0.8), 0 0 15px rgba(229,9,20,0.3); }
+  .card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #222; }
+  .card-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 60px 15px 15px; background: linear-gradient(to top, rgba(0,0,0,1), transparent); opacity: 0; }
+  .card:hover .card-info { opacity: 1; }
+  .card-title { font-size: 16px; font-weight: 700; }
 
-  .modal { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.95); backdrop-filter: blur(10px); flex-direction: column; opacity: 0; transition: opacity 0.3s ease; }
-  .modal.open { display: flex; opacity: 1; }
-  
-  .modal-header { padding: 20px 4%; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent); border-bottom: 1px solid rgba(255,255,255,0.1); }
-  .modal-title { font-size: 24px; font-weight: 800; text-shadow: 1px 1px 4px #000; }
-  
+  .modal { display: none; position: fixed; inset: 0; z-index: 999; background: #000; flex-direction: column; }
+  .modal.open { display: flex; }
+  .modal-header { padding: 20px 4%; display: flex; justify-content: space-between; align-items: center; background: #0b0b0b; border-bottom: 1px solid #222; }
+  .modal-title { font-size: 24px; font-weight: 800; }
   .server-container { display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.05); padding: 8px 16px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.1); }
-  .server-label { font-size: 13px; color: #aaa; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
-  .server-btn { background: transparent; color: #ccc; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.2s; }
-  .server-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
-  .server-btn.active { background: #e50914; color: #fff; box-shadow: 0 0 10px rgba(229,9,20,0.5); }
+  .server-label { font-size: 13px; color: #aaa; font-weight: 600; }
+  .server-btn { background: transparent; color: #ccc; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .server-btn.active { background: #e50914; color: #fff; }
   .server-btn.active::after { content: ' • Dublado'; font-size: 11px; opacity: 0.8; margin-left: 4px; }
-
-  .modal-close { background: rgba(255,255,255,0.1); border: none; color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 24px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
-  .modal-close:hover { background: #e50914; transform: rotate(90deg); }
-  
+  .modal-close { background: rgba(255,255,255,0.1); border: none; color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 24px; cursor: pointer; }
+  .modal-close:hover { background: #e50914; }
   .modal-body { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; padding: 20px; }
-  .iframe-wrapper { width: 100%; height: 100%; max-width: 1400px; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.8); position: relative; background: #000; }
+  .iframe-wrapper { width: 100%; height: 100%; max-width: 1400px; border-radius: 12px; overflow: hidden; position: relative; background: #000; }
   .modal-body iframe { width: 100%; height: 100%; border: none; }
-  
   .loader { position: absolute; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 15px; }
   .spinner { width: 50px; height: 50px; border: 4px solid rgba(229,9,20,0.3); border-top-color: #e50914; border-radius: 50%; animation: spin 1s linear infinite; }
-  .loader-text { font-size: 16px; font-weight: 600; color: #e5e5e5; letter-spacing: 1px; animation: pulse 1.5s infinite; }
-
+  .loader-text { font-size: 16px; font-weight: 600; color: #e5e5e5; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
   .empty { text-align: center; padding: 40px; font-size: 16px; color: #888; }
-
-  @media (max-width: 768px) {
-    .hero-title { font-size: 40px; }
-    .hero { height: 70vh; padding-bottom: 80px; }
-    .search-box input { width: 150px; }
-    .search-box input:focus { width: 180px; }
-    header { padding: 15px 4%; gap: 15px; }
-    .server-container { flex-wrap: wrap; justify-content: center; border-radius: 12px; }
-    .modal-header { flex-direction: column; gap: 15px; padding-bottom: 15px; }
-  }
 </style>
 </head>
 <body>
 
 <header id="header">
-  <div class="logo" onclick="window.location.reload()">CINEFLIX<span style="color:#fff; font-size:16px; vertical-align:super; margin-left:2px;">+</span></div>
+  <div class="logo" onclick="window.location.reload()">CINEFLIX<span style="color:#fff; font-size:16px; vertical-align:super;">+</span></div>
   <div class="tabs">
     <div class="tab active" data-tab="filmes">Início</div>
     <div class="tab" data-tab="series">Séries</div>
@@ -142,14 +114,12 @@
 <div class="modal" id="playerModal">
   <div class="modal-header">
     <div class="modal-title" id="playerTitle">Filme</div>
-    
     <div class="server-container">
       <span class="server-label">Player:</span>
       <button class="server-btn active" data-server="1">Servidor 1</button>
       <button class="server-btn" data-server="2">Servidor 2</button>
       <button class="server-btn" data-server="3">Servidor 3</button>
     </div>
-
     <button class="modal-close" id="modalClose">&times;</button>
   </div>
   <div class="modal-body">
@@ -158,8 +128,8 @@
       <div class="loader-text" id="loaderText">Conectando...</div>
     </div>
     <div class="iframe-wrapper" id="iframeWrapper" style="display:none;">
-      <!-- SANDBOX ADICIONADO: Bloqueia redirecionamento forçado de anúncios -->
-      <iframe id="playerIframe" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
+      <!-- SEM SANDBOX: Permite o player rodar, o bloqueio é feito no window.open -->
+      <iframe id="playerIframe" allowfullscreen allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
     </div>
   </div>
 </div>
@@ -331,7 +301,7 @@ function loadServer(serverNum) {
   
   let embedUrl = '';
   
-  // Servidores do seu código original com foco em dublagem e estabilidade
+  // Servidores do seu código original
   if (serverNum === 1) {
     // Servidor 1: Superembed (Dublado)
     embedUrl = isMovie ? `https://multiembed.mov/?video_id=${id}&tmdb=1` : `https://multiembed.mov/?video_id=${id}&tmdb=1&s=1&e=1`;
