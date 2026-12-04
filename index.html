@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CineFlix</title>
+<title>CineFlix Premium</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #141414; color: #fff; overflow-x: hidden; }
@@ -39,18 +39,13 @@
   .card-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 40px 10px 10px; background: linear-gradient(to top, rgba(0,0,0,1), transparent); opacity: 0; transition: opacity 0.3s; }
   .card:hover .card-info { opacity: 1; }
   .card-title { font-size: 14px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  
-  /* MODAL E SERVIDORES */
   .modal { display: none; position: fixed; inset: 0; z-index: 999; background: #000; flex-direction: column; }
   .modal.open { display: flex; }
   .modal-header { padding: 15px 4%; display: flex; justify-content: space-between; align-items: center; background: #141414; border-bottom: 1px solid #333; }
   .modal-title { font-size: 20px; font-weight: bold; }
-  
   .server-selector { display: flex; gap: 10px; align-items: center; }
-  .server-btn { background: #333; color: #fff; border: 1px solid #555; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background 0.2s; }
-  .server-btn:hover { background: #444; }
+  .server-btn { background: #333; color: #fff; border: 1px solid #555; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 14px; }
   .server-btn.active { background: #e50914; border-color: #e50914; }
-  
   .modal-close { background: transparent; border: none; color: #fff; font-size: 28px; cursor: pointer; }
   .modal-body { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; }
   .modal-body iframe { width: 100%; height: 100%; border: none; }
@@ -106,9 +101,8 @@
   <div class="modal-header">
     <div class="modal-title" id="playerTitle">Filme</div>
     
-    <!-- SELETOR DE SERVIDORES (TODOS DUBLADOS) -->
     <div class="server-selector">
-      <span style="font-size: 14px; color: #aaa; margin-right: 10px;">Opções:</span>
+      <span style="font-size: 14px; color: #aaa; margin-right: 10px;">Áudio:</span>
       <button class="server-btn active" data-server="1">Dublado (PT-BR)</button>
       <button class="server-btn" data-server="2">Legendado</button>
     </div>
@@ -117,7 +111,8 @@
   </div>
   <div class="modal-body">
     <div class="loader" id="playerLoader">Buscando o filme...</div>
-    <iframe id="playerIframe" allowfullscreen allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
+    <!-- SANDBOX AQUI: O SEGREDO PARA BLOQUEAR ANÚNCIOS -->
+    <iframe id="playerIframe" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
   </div>
 </div>
 
@@ -282,15 +277,17 @@ function loadServer(serverNum) {
   
   let embedUrl = '';
   
-  // Player 1 focado em Dublagem PT-BR (Superembed)
+  // Vidsrc.xyz é o mais estável contra redirecionamentos.
   if (serverNum === 1) {
+    // Dublado
     embedUrl = isMovie 
-      ? `https://multiembed.mov/?video_id=${id}&tmdb=1` 
-      : `https://multiembed.mov/?video_id=${id}&tmdb=1&s=1&e=1`;
-  } 
-  // Player 2 focado em Legendado / Backup (Embed.su)
-  else if (serverNum === 2) {
-    embedUrl = `https://embed.su/embed/${isMovie ? 'movie' : 'tv'}/${id}`;
+      ? `https://vidsrc.xyz/embed/movie/${id}?ds_lang=pt` 
+      : `https://vidsrc.xyz/embed/tv/${id}/1/1?ds_lang=pt`;
+  } else if (serverNum === 2) {
+    // Legendado
+    embedUrl = isMovie 
+      ? `https://vidsrc.xyz/embed/movie/${id}` 
+      : `https://vidsrc.xyz/embed/tv/${id}/1/1`;
   }
 
   playerIframe.src = embedUrl;
