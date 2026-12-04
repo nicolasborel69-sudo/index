@@ -92,7 +92,7 @@
   .modal-close { background: transparent; border: none; color: #fff; font-size: 28px; cursor: pointer; }
   .modal-body { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; }
   .modal-body iframe { width: 100%; height: 100%; border: none; }
-  .loader { color: #fff; font-size: 20px; font-weight: bold; position: absolute; }
+  .loader { color: #fff; font-size: 20px; font-weight: bold; position: absolute; z-index: 10; pointer-events: none; }
 
   .empty { text-align: center; padding: 40px; font-size: 16px; color: #888; }
 </style>
@@ -110,7 +110,6 @@
   </div>
 </header>
 
-<!-- BANNER GIGANTE -->
 <div class="hero" id="hero">
   <div class="hero-content">
     <div class="hero-title" id="heroTitle">Carregando...</div>
@@ -123,7 +122,6 @@
   </div>
 </div>
 
-<!-- FILEIRAS DE FILMES -->
 <main id="mainContent">
   <div class="row" id="rowPopulares">
     <div class="row-title">Populares na CineFlix</div>
@@ -143,7 +141,6 @@
   </div>
 </main>
 
-<!-- PLAYER -->
 <div class="modal" id="playerModal">
   <div class="modal-header">
     <div class="modal-title" id="playerTitle"></div>
@@ -168,7 +165,6 @@ const LANG = 'pt-BR';
 let currentTab = 'filmes';
 let heroItem = null;
 
-// Elementos
 const header = document.getElementById('header');
 const searchInput = document.getElementById('searchInput');
 const playerModal = document.getElementById('playerModal');
@@ -182,7 +178,6 @@ window.addEventListener('scroll', () => {
   else header.classList.remove('scrolled');
 });
 
-// Abas
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -193,7 +188,6 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
-// Busca
 searchInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     const q = searchInput.value.trim();
@@ -202,7 +196,6 @@ searchInput.addEventListener('keydown', (e) => {
   }
 });
 
-// Fetch TMDB
 async function fetchTMDB(path, params = {}) {
   const url = new URL(TMDB_BASE + path);
   url.searchParams.set('api_key', TMDB_KEY);
@@ -212,26 +205,22 @@ async function fetchTMDB(path, params = {}) {
   return res.json();
 }
 
-// Carrega Tela Inicial
 async function loadContent() {
   const isMovie = currentTab === 'filmes';
   const type = isMovie ? 'movie' : 'tv';
   
-  // Limpa grades
   document.getElementById('popularesGrid').innerHTML = '';
   document.getElementById('acaoGrid').innerHTML = '';
   document.getElementById('comediaGrid').innerHTML = '';
   document.getElementById('terrorGrid').innerHTML = '';
 
-  // Carrega Populares
   const pop = await fetchTMDB(`/${type}/popular`);
-  createHero(pop.results[Math.floor(Math.random() * 5)], type); // Banner aleatório dos top 5
+  createHero(pop.results[Math.floor(Math.random() * 5)], type);
   fillRow('popularesGrid', pop.results, type);
 
-  // Carrega gêneros
-  const gAcao = isMovie ? 28 : 10759; // Ação
-  const gComedia = isMovie ? 35 : 35; // Comédia
-  const gTerror = isMovie ? 27 : 9648; // Terror / Mistério
+  const gAcao = isMovie ? 28 : 10759;
+  const gComedia = isMovie ? 35 : 35;
+  const gTerror = isMovie ? 27 : 9648;
 
   const [acao, comedia, terror] = await Promise.all([
     fetchTMDB(`/discover/${type}`, { with_genres: gAcao }),
@@ -244,14 +233,15 @@ async function loadContent() {
   fillRow('terrorGrid', terror.results, type);
 }
 
-// Cria Banner Gigante
 function createHero(item, type) {
   if (!item) return;
   heroItem = { item, type };
   const title = item.title || item.name;
   const year = (item.release_date || item.first_air_date || '').slice(0, 4);
   
-  document.getElementById('hero').style.backgroundImage = `url(${BACKDROP_BASE + item.backdrop_path})`;
+  // Fallback para o banner de fundo caso não tenha imagem
+  const bgImage = item.backdrop_path ? `url(${BACKDROP_BASE + item.backdrop_path})` : 'none';
+  document.getElementById('hero').style.backgroundImage = bgImage;
   document.getElementById('heroTitle').textContent = title;
   document.getElementById('heroMeta').innerHTML = `
     <span class="hero-rating">Relevância ${Math.round(item.vote_average * 10)}%</span>
@@ -264,15 +254,15 @@ function createHero(item, type) {
   document.getElementById('heroInfo').onclick = () => openPlayer(item, type);
 }
 
-// Preenche fileiras
 function fillRow(gridId, items, type) {
   const grid = document.getElementById(gridId);
   items.forEach(item => {
     if (!item.poster_path) return;
     const card = document.createElement('div');
     card.className = 'card';
+    // Adicionado fallback para imagem de poster quebrada
     card.innerHTML = `
-      <img src="${IMG_BASE + item.poster_path}" loading="lazy">
+      <img src="${IMG_BASE + item.poster_path}" loading="lazy" onerror="this.src='https://via.placeholder.com/200x300/141414/ffffff?text=Sem+Imagem'">
       <div class="card-info">
         <div class="card-title">${item.title || item.name}</div>
       </div>
@@ -282,7 +272,6 @@ function fillRow(gridId, items, type) {
   });
 }
 
-// Busca
 async function loadSearch(query) {
   const type = currentTab === 'filmes' ? 'movie' : 'tv';
   document.getElementById('rowPopulares').style.display = 'block';
@@ -305,7 +294,7 @@ async function loadSearch(query) {
   if (data.results[0]) createHero(data.results[0], type);
 }
 
-// ABRIR O PLAYER REAL
+// ABRIR O PLAYER REAL (Servidor 2embed)
 function openPlayer(item, type) {
   const isMovie = type === 'movie';
   const id = item.id;
@@ -315,28 +304,25 @@ function openPlayer(item, type) {
   playerLoader.style.display = 'block';
   playerIframe.style.display = 'none';
   
-  // Servidor de embed que puxa o filme completo
-  // Para filmes: https://vidsrc.to/embed/movie/{id}
-  // Para séries: https://vidsrc.to/embed/tv/{id}/1/1 (Temporada 1, Episódio 1 por padrão)
+  // Troquei para 2embed.cc, que tem muito menos anúncios e interface limpa
   let embedUrl = '';
   if (isMovie) {
-    embedUrl = `https://vidsrc.to/embed/movie/${id}`;
+    embedUrl = `https://www.2embed.cc/embed/${id}`;
   } else {
-    embedUrl = `https://vidsrc.to/embed/tv/${id}/1/1`;
+    embedUrl = `https://www.2embed.cc/embedtv/${id}&s=1&e=1`; // Temporada 1, Episódio 1
   }
 
   playerIframe.src = embedUrl;
   playerModal.classList.add('open');
   document.body.style.overflow = 'hidden';
   
-  // Remove o loader quando o iframe carregar
+  // Esconde o loader quando o iframe carregar
   playerIframe.onload = () => {
     playerLoader.style.display = 'none';
     playerIframe.style.display = 'block';
   };
 }
 
-// Fechar Player
 modalClose.onclick = () => {
   playerModal.classList.remove('open');
   playerIframe.src = '';
@@ -347,7 +333,6 @@ modalClose.onclick = () => {
   document.querySelector('#rowPopulares .row-title').textContent = 'Populares na CineFlix';
 };
 
-// Init
 loadContent();
 </script>
 </body>
