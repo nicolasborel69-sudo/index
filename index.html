@@ -50,6 +50,11 @@
   .modal.open { display: flex; }
   .modal-header { padding: 20px 4%; display: flex; justify-content: space-between; align-items: center; background: #0b0b0b; border-bottom: 1px solid #222; }
   .modal-title { font-size: 24px; font-weight: 800; }
+  
+  .server-container { display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.05); padding: 8px 16px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.1); }
+  .server-btn { background: transparent; color: #ccc; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .server-btn.active { background: #e50914; color: #fff; }
+  
   .modal-close { background: rgba(255,255,255,0.1); border: none; color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 24px; cursor: pointer; }
   .modal-close:hover { background: #e50914; }
   .modal-body { flex: 1; position: relative; display: flex; justify-content: center; align-items: center; padding: 20px; }
@@ -81,7 +86,7 @@
     <div class="hero-meta" id="heroMeta"></div>
     <div class="hero-desc" id="heroDesc"></div>
     <div class="hero-btns">
-      <button class="btn btn-play" id="heroPlay">▶ Assistir Trailer</button>
+      <button class="btn btn-play" id="heroPlay">▶ Assistir Dublado</button>
       <button class="btn btn-info" id="heroInfo">ℹ Mais Informações</button>
     </div>
   </div>
@@ -109,20 +114,39 @@
 <div class="modal" id="playerModal">
   <div class="modal-header">
     <div class="modal-title" id="playerTitle">Filme</div>
+    <div class="server-container">
+      <button class="server-btn active" data-server="1">Servidor Dublado</button>
+      <button class="server-btn" data-server="2">Servidor Legendado</button>
+    </div>
     <button class="modal-close" id="modalClose">&times;</button>
   </div>
   <div class="modal-body">
     <div class="loader" id="playerLoader">
       <div class="spinner"></div>
-      <div class="loader-text" id="loaderText">Carregando trailer oficial...</div>
+      <div class="loader-text" id="loaderText">Conectando...</div>
     </div>
     <div class="iframe-wrapper" id="iframeWrapper" style="display:none;">
+      <!-- SEM SANDBOX PARA NÃO QUEBRAR O FILME -->
       <iframe id="playerIframe" allowfullscreen allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
     </div>
   </div>
 </div>
 
 <script>
+// ============================================================
+// ADBLOCK POTENTE (BLOQUEIO DE POP-UP, REDIRECIONAMENTO E ADS)
+// ============================================================
+window.open = function() { return null; };
+window.alert = function() { return null; };
+document.addEventListener('click', function(e) {
+    // Se o clique for em um link que tenta abrir em nova aba no player
+    if (e.target.tagName === 'A' && e.target.target === '_blank') {
+        e.preventDefault();
+        return false;
+    }
+}, true);
+// ============================================================
+
 const TMDB_KEY = '04c35731a5ee918f014970082a0088b1';
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
@@ -262,50 +286,62 @@ async function loadSearch(query) {
   if (data.results[0]) createHero(data.results[0], type);
 }
 
-async function openPlayer(item, type) {
+function openPlayer(item, type) {
   currentPlayingItem = { item, type };
   playerTitle.textContent = item.title || item.name;
   playerModal.classList.add('open');
   document.body.style.overflow = 'hidden';
   
+  document.querySelectorAll('.server-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelector('.server-btn[data-server="1"]').classList.add('active');
+  
+  loadServer(1);
+}
+
+function loadServer(serverNum) {
+  if (!currentPlayingItem) return;
+  const { item, type } = currentPlayingItem;
+  const isMovie = type === 'movie';
+  const id = item.id;
+  
   playerLoader.style.display = 'flex';
   iframeWrapper.style.display = 'none';
-  loaderText.textContent = 'Buscando trailer oficial...';
+  loaderText.textContent = `Conectando ao Servidor ${serverNum}...`;
   
-  try {
-    // Puxa os vídeos oficiais do TMDB (YouTube sem bloqueio)
-    const res = await fetchTMDB(`/${type}/${item.id}/videos`);
-    const videos = res.results || [];
-    
-    // Procura um trailer oficial dublado/legendado em PT-BR ou qualquer trailer
-    let video = videos.find(v => v.type === 'Trailer' && v.site === 'YouTube' && v.iso_639_1 === 'pt');
-    if (!video) video = videos.find(v => v.type === 'Trailer' && v.site === 'YouTube');
-    if (!video) video = videos.find(v => v.site === 'YouTube'); // Qualquer vídeo
-
-    if (video) {
-      playerIframe.src = `https://www.youtube.com/embed/${video.key}?autoplay=1&rel=0&modestbranding=1&color=white`;
-    } else {
-      playerIframe.src = ''; 
-      alert('Nenhum vídeo disponível para este título.');
-      modalClose.onclick();
-      return;
-    }
-
-    playerIframe.onload = () => {
-      playerLoader.style.display = 'none';
-      iframeWrapper.style.display = 'block';
-    };
-  } catch (error) {
-    playerLoader.style.display = 'none';
-    alert('Erro ao carregar o trailer.');
-    modalClose.onclick();
+  let embedUrl = '';
+  
+  if (serverNum === 1) {
+    // Servidor 1: Superembed (Dublado)
+    embedUrl = isMovie ? `https://multiembed.mov/?video_id=${id}&tmdb=1` : `https://multiembed.mov/?video_id=${id}&tmdb=1&s=1&e=1`;
+  } else if (serverNum === 2) {
+    // Servidor 2: EmbedSU (Legendado)
+    embedUrl = `https://embed.su/embed/${isMovie ? 'movie' : 'tv'}/${id}`;
   }
+
+  playerIframe.src = embedUrl;
+  
+  playerIframe.onload = () => {
+    playerLoader.style.display = 'none';
+    iframeWrapper.style.display = 'block';
+  };
 }
+
+document.querySelectorAll('.server-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.server-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadServer(btn.dataset.server);
+  });
+});
 
 modalClose.onclick = () => {
   playerModal.classList.remove('open');
   playerIframe.src = '';
   document.body.style.overflow = '';
+  document.getElementById('rowAcao').style.display = 'block';
+  document.getElementById('rowComedia').style.display = 'block';
+  document.getElementById('rowTerror').style.display = 'block';
+  document.querySelector('#rowPopulares .row-title').textContent = 'Populares';
 };
 
 loadContent();
